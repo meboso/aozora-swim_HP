@@ -1,178 +1,187 @@
 import { useState } from "react";
-import PageHero from "@/components/PageHero";
-import SectionTitle from "@/components/SectionTitle";
+import { Mail, Send, CheckCircle, Waves, Instagram } from "lucide-react";
+import { contactsApi } from "@/lib/supabase";
 import { trpc } from "@/lib/trpc";
-import { toast } from "sonner";
-import { Send, CheckCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 
 export default function Contact() {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  });
-  const [submitted, setSubmitted] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState("");
 
-  const submitMutation = trpc.contacts.submit.useMutation({
-    onSuccess: () => {
-      setSubmitted(true);
-      setForm({ name: "", email: "", subject: "", message: "" });
-    },
-    onError: (err) => {
-      toast.error("送信に失敗しました。しばらく経ってから再度お試しください。");
-      console.error(err);
-    },
-  });
+  const notifyOwner = trpc.system.notifyOwner.useMutation();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.subject || !form.message) {
-      toast.error("すべての項目を入力してください");
+    if (!form.name || !form.email || !form.message) {
+      setError("必須項目を入力してください");
       return;
     }
-    submitMutation.mutate(form);
+    setSubmitting(true);
+    setError("");
+    try {
+      const { error: sbError } = await contactsApi.create({
+        name: form.name,
+        email: form.email,
+        subject: form.subject,
+        message: form.message,
+      });
+      if (sbError) throw sbError;
+      // 幹部への通知
+      await notifyOwner.mutateAsync({
+        title: `【お問い合わせ】${form.subject || "件名なし"}`,
+        content: `差出人: ${form.name}（${form.email}）\n\n${form.message}`,
+      });
+      setDone(true);
+    } catch {
+      setError("送信に失敗しました。しばらく経ってから再度お試しください。");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div>
-      <PageHero title="お問い合わせ" subtitle="Contact" />
+    <div className="min-h-screen pt-20">
+      {/* Hero */}
+      <section className="relative py-24 bg-hero-gradient overflow-hidden">
+        <div className="container relative z-10 text-center text-white">
+          <div className="inline-flex items-center gap-2 glass rounded-full px-4 py-2 mb-6 text-sm text-cyan-200">
+            <Mail size={14} /> Contact
+          </div>
+          <h1 className="text-5xl md:text-6xl font-black mb-4">お問い合わせ</h1>
+          <p className="text-white/70 text-lg">ご質問・見学申し込みはこちら</p>
+        </div>
+      </section>
 
-      <section className="py-20 md:py-28 bg-background">
+      <section className="py-20 bg-background">
         <div className="container">
-          <SectionTitle title="お問い合わせフォーム" subtitle="Get in Touch" />
-
-          <div className="max-w-2xl mx-auto">
-            {submitted ? (
-              <div className="text-center py-16">
-                <CheckCircle size={56} className="mx-auto mb-4 text-green-500" />
-                <h3 className="font-serif-display text-2xl font-semibold mb-2">
-                  送信が完了しました
-                </h3>
-                <p className="text-muted-foreground mb-6">
-                  お問い合わせありがとうございます。<br />
-                  内容を確認の上、担当者よりご連絡いたします。
+          <div className="grid md:grid-cols-2 gap-12 max-w-5xl mx-auto">
+            {/* Info */}
+            <div className="space-y-6">
+              <div>
+                <p className="text-secondary font-semibold text-sm tracking-widest uppercase mb-2">Contact Info</p>
+                <h2 className="text-3xl font-black text-foreground mb-4">お気軽にどうぞ</h2>
+                <p className="text-muted-foreground leading-relaxed">
+                  見学・体験・入部に関するご質問など、どんなことでもお気軽にお問い合わせください。
+                  2〜3営業日以内にご返信いたします。
                 </p>
-                <Button
-                  variant="outline"
-                  onClick={() => setSubmitted(false)}
-                  className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
-                >
-                  新しいお問い合わせ
-                </Button>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6 bg-white rounded-2xl p-8 card-shadow border border-border">
-                <div className="grid sm:grid-cols-2 gap-5">
-                  <div className="space-y-2">
-                    <Label htmlFor="name" className="text-sm font-medium">
-                      お名前 <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="name"
+              <div className="space-y-4">
+                <div className="flex items-start gap-4 p-4 bg-card rounded-2xl border border-border">
+                  <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center shrink-0">
+                    <Instagram size={18} className="text-secondary" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-foreground text-sm mb-1">Instagram DM</p>
+                    <p className="text-muted-foreground text-sm">@aozora_swim または @aozora_shinkan</p>
+                    <p className="text-xs text-muted-foreground mt-1">即時対応可能な場合が多いです</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-4 p-4 bg-card rounded-2xl border border-border">
+                  <div className="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center shrink-0">
+                    <Mail size={18} className="text-secondary" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-foreground text-sm mb-1">メールフォーム</p>
+                    <p className="text-muted-foreground text-sm">右のフォームからお送りください</p>
+                    <p className="text-xs text-muted-foreground mt-1">2〜3営業日以内に返信します</p>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-secondary/10 rounded-2xl border border-secondary/20 p-6">
+                <Waves size={24} className="text-secondary mb-3" />
+                <h3 className="font-bold text-foreground mb-2">見学について</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  練習の見学は随時受け付けています。練習時間（平日17:00〜20:00 / 土日9:00〜12:00）に
+                  青空大学屋内プールへお越しください。事前連絡があると助かります！
+                </p>
+              </div>
+            </div>
+
+            {/* Form */}
+            <div className="bg-card rounded-2xl border border-border p-8 shadow-sm">
+              {done ? (
+                <div className="text-center py-8">
+                  <CheckCircle size={56} className="mx-auto mb-4 text-green-500" />
+                  <h3 className="text-xl font-black text-foreground mb-2">送信完了！</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">
+                    お問い合わせありがとうございます。<br />
+                    2〜3営業日以内にご返信いたします。
+                  </p>
+                  <button
+                    onClick={() => { setDone(false); setForm({ name: "", email: "", subject: "", message: "" }); }}
+                    className="mt-6 text-sm text-secondary font-semibold hover:underline"
+                  >
+                    別のお問い合わせをする
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <h3 className="text-xl font-black text-foreground mb-2">お問い合わせフォーム</h3>
+                  {error && (
+                    <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl px-4 py-3">
+                      {error}
+                    </div>
+                  )}
+                  <div>
+                    <label className="block text-sm font-semibold text-foreground mb-1.5">
+                      お名前 <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
                       value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                       placeholder="山田 太郎"
-                      required
+                      className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary transition-colors"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email" className="text-sm font-medium">
-                      メールアドレス <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="email"
+                  <div>
+                    <label className="block text-sm font-semibold text-foreground mb-1.5">
+                      メールアドレス <span className="text-red-500">*</span>
+                    </label>
+                    <input
                       type="email"
                       value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      placeholder="example@mail.com"
-                      required
+                      onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+                      placeholder="example@email.com"
+                      className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary transition-colors"
                     />
                   </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="subject" className="text-sm font-medium">
-                    件名 <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    id="subject"
-                    value={form.subject}
-                    onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                    placeholder="例：入部について / 見学について"
-                    required
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="message" className="text-sm font-medium">
-                    メッセージ <span className="text-destructive">*</span>
-                  </Label>
-                  <Textarea
-                    id="message"
-                    value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    placeholder="お問い合わせ内容をご記入ください"
-                    rows={6}
-                    required
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={submitMutation.isPending}
-                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90 gap-2"
-                >
-                  {submitMutation.isPending ? (
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  ) : (
-                    <Send size={16} />
-                  )}
-                  {submitMutation.isPending ? "送信中..." : "送信する"}
-                </Button>
-
-                <p className="text-xs text-muted-foreground text-center">
-                  ご入力いただいた情報は、お問い合わせへの返答以外には使用しません。
-                </p>
-              </form>
-            )}
-
-            {/* Other contact methods */}
-            <div className="mt-10 grid sm:grid-cols-2 gap-4">
-              <a
-                href="https://www.instagram.com/kust_shinkan/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 p-4 rounded-xl border border-border hover:border-pink-300 hover:bg-pink-50/50 transition-all duration-300 group"
-              >
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center flex-shrink-0">
-                  <svg viewBox="0 0 24 24" fill="white" className="w-5 h-5">
-                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-                  </svg>
-                </div>
-                <div>
-                  <p className="text-sm font-medium">Instagram DM</p>
-                  <p className="text-xs text-muted-foreground">@kust_shinkan</p>
-                </div>
-              </a>
-              <a
-                href="https://ameblo.jp/kust-bot"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 p-4 rounded-xl border border-border hover:border-primary/30 hover:bg-primary/3 transition-all duration-300 group"
-              >
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <span className="text-primary text-sm font-bold">Blog</span>
-                </div>
-                <div>
-                  <p className="text-sm font-medium">公式ブログ</p>
-                  <p className="text-xs text-muted-foreground">ameblo.jp/kust-bot</p>
-                </div>
-              </a>
+                  <div>
+                    <label className="block text-sm font-semibold text-foreground mb-1.5">件名</label>
+                    <input
+                      type="text"
+                      value={form.subject}
+                      onChange={e => setForm(f => ({ ...f, subject: e.target.value }))}
+                      placeholder="見学について / 入部について など"
+                      className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-foreground mb-1.5">
+                      メッセージ <span className="text-red-500">*</span>
+                    </label>
+                    <textarea
+                      value={form.message}
+                      onChange={e => setForm(f => ({ ...f, message: e.target.value }))}
+                      rows={5}
+                      placeholder="ご質問・ご要望をお書きください"
+                      className="w-full px-4 py-3 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-secondary/50 focus:border-secondary transition-colors resize-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full flex items-center justify-center gap-2 py-4 bg-secondary text-secondary-foreground font-bold rounded-xl hover:bg-secondary/90 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {submitting ? (
+                      <>送信中...</>
+                    ) : (
+                      <><Send size={18} /> 送信する</>
+                    )}
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         </div>

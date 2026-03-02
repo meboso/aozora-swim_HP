@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Noto+Serif+JP:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Noto+Sans+JP:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
 
 @custom-variant dark (&:is(.dark *));
 
@@ -42,30 +42,30 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --font-sans: 'Inter', 'Noto Serif JP', sans-serif;
-  --font-serif: 'Cormorant Garamond', 'Noto Serif JP', serif;
+  --font-sans: 'Inter', 'Noto Sans JP', sans-serif;
+  --font-display: 'Montserrat', 'Noto Sans JP', sans-serif;
 }
 
 :root {
   --radius: 0.5rem;
-  /* Elegant Navy & Gold palette */
-  --background: oklch(0.98 0.005 240);
-  --foreground: oklch(0.15 0.02 240);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0.02 240);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0.02 240);
-  /* Deep Navy as primary */
-  --primary: oklch(0.25 0.08 240);
-  --primary-foreground: oklch(0.98 0.005 240);
-  /* Soft gold as secondary */
-  --secondary: oklch(0.92 0.03 80);
-  --secondary-foreground: oklch(0.25 0.08 240);
-  --muted: oklch(0.95 0.01 240);
-  --muted-foreground: oklch(0.5 0.02 240);
-  /* Gold accent */
-  --accent: oklch(0.75 0.12 75);
-  --accent-foreground: oklch(0.15 0.02 240);
+  /* Creative Ocean & Neon Cyan palette */
+  --background: oklch(0.97 0.01 240);
+  --foreground: oklch(0.15 0.05 240);
+  --card: oklch(1.0 0 0);
+  --card-foreground: oklch(0.15 0.05 240);
+  --popover: oklch(1.0 0 0);
+  --popover-foreground: oklch(0.15 0.05 240);
+  /* Deep Ocean as primary */
+  --primary: oklch(0.28 0.12 240);
+  --primary-foreground: oklch(0.98 0.01 240);
+  /* Neon Cyan as secondary */
+  --secondary: oklch(0.72 0.18 195);
+  --secondary-foreground: oklch(0.15 0.08 240);
+  --muted: oklch(0.93 0.02 240);
+  --muted-foreground: oklch(0.50 0.05 240);
+  /* Electric Cyan accent */
+  --accent: oklch(0.78 0.20 200);
+  --accent-foreground: oklch(0.15 0.08 240);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.88 0.01 240);
@@ -76,14 +76,14 @@
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.22 0.07 240);
-  --sidebar-foreground: oklch(0.95 0.01 240);
-  --sidebar-primary: oklch(0.75 0.12 75);
-  --sidebar-primary-foreground: oklch(0.15 0.02 240);
-  --sidebar-accent: oklch(0.3 0.07 240);
-  --sidebar-accent-foreground: oklch(0.95 0.01 240);
-  --sidebar-border: oklch(0.3 0.05 240);
-  --sidebar-ring: oklch(0.75 0.12 75);
+  --sidebar: oklch(0.22 0.10 240);
+  --sidebar-foreground: oklch(0.92 0.02 240);
+  --sidebar-primary: oklch(0.72 0.18 195);
+  --sidebar-primary-foreground: oklch(0.15 0.08 240);
+  --sidebar-accent: oklch(0.30 0.12 240);
+  --sidebar-accent-foreground: oklch(0.92 0.02 240);
+  --sidebar-border: oklch(0.35 0.10 240);
+  --sidebar-ring: oklch(0.72 0.18 195);
 }
 
 .dark {
@@ -122,10 +122,13 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', 'Noto Serif JP', sans-serif;
+    font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Cormorant Garamond', 'Noto Serif JP', serif;
+    font-family: 'Montserrat', 'Noto Sans JP', sans-serif;
+    @apply font-bold tracking-tight;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -141,42 +144,81 @@
 }
 
 @layer utilities {
-  .text-gold {
-    color: oklch(0.65 0.12 75);
+  /* Ocean gradient backgrounds */
+  .bg-ocean-gradient {
+    background: linear-gradient(135deg, oklch(0.22 0.12 240) 0%, oklch(0.32 0.15 220) 50%, oklch(0.28 0.18 200) 100%);
   }
-  .bg-navy {
-    background-color: oklch(0.25 0.08 240);
+  .bg-hero-gradient {
+    background: linear-gradient(160deg,
+      oklch(0.18 0.14 245) 0%,
+      oklch(0.25 0.16 230) 35%,
+      oklch(0.30 0.20 210) 65%,
+      oklch(0.22 0.18 195) 100%
+    );
   }
-  .bg-navy-dark {
-    background-color: oklch(0.18 0.06 240);
+  /* Text gradients */
+  .text-gradient {
+    background: linear-gradient(135deg, oklch(0.72 0.18 195), oklch(0.82 0.15 180));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
+  .text-gradient-white {
+    background: linear-gradient(135deg, oklch(1.0 0 0), oklch(0.85 0.05 200));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  /* Glassmorphism */
+  .glass {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .glass-light {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+  }
+  /* Neon glow */
+  .glow-cyan {
+    box-shadow: 0 0 20px oklch(0.72 0.18 195 / 0.4), 0 0 60px oklch(0.72 0.18 195 / 0.15);
+  }
+  /* Card hover */
+  .card-hover {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px oklch(0.28 0.12 240 / 0.15);
+  }
+  /* Legacy compatibility */
+  .text-gold { color: oklch(0.72 0.18 195); }
+  .bg-navy { background-color: oklch(0.28 0.12 240); }
+  .bg-navy-dark { background-color: oklch(0.18 0.10 240); }
   .gold-line {
     @apply block w-12 h-0.5 mx-auto mt-3;
-    background: oklch(0.75 0.12 75);
+    background: oklch(0.72 0.18 195);
   }
   .card-shadow {
-    box-shadow: 0 4px 24px oklch(0.25 0.08 240 / 0.08), 0 1px 4px oklch(0.25 0.08 240 / 0.04);
+    box-shadow: 0 4px 24px oklch(0.28 0.12 240 / 0.08), 0 1px 4px oklch(0.28 0.12 240 / 0.04);
   }
-  .card-shadow-hover {
-    transition: box-shadow 0.3s ease;
-  }
+  .card-shadow-hover { transition: box-shadow 0.3s ease; }
   .card-shadow-hover:hover {
-    box-shadow: 0 8px 40px oklch(0.25 0.08 240 / 0.14), 0 2px 8px oklch(0.25 0.08 240 / 0.08);
+    box-shadow: 0 8px 40px oklch(0.28 0.12 240 / 0.14), 0 2px 8px oklch(0.28 0.12 240 / 0.08);
   }
   .hero-overlay {
     background: linear-gradient(
       to bottom,
-      oklch(0.18 0.06 240 / 0.5) 0%,
-      oklch(0.18 0.06 240 / 0.2) 40%,
-      oklch(0.18 0.06 240 / 0.7) 100%
+      oklch(0.18 0.10 240 / 0.5) 0%,
+      oklch(0.18 0.10 240 / 0.2) 40%,
+      oklch(0.18 0.10 240 / 0.7) 100%
     );
   }
-  .font-serif-display {
-    font-family: 'Cormorant Garamond', 'Noto Serif JP', serif;
-  }
-  .animated-underline {
-    position: relative;
-  }
+  .font-serif-display { font-family: 'Montserrat', 'Noto Sans JP', sans-serif; }
+  .animated-underline { position: relative; }
   .animated-underline::after {
     content: '';
     position: absolute;
@@ -184,12 +226,28 @@
     left: 0;
     width: 0;
     height: 2px;
-    background: oklch(0.75 0.12 75);
+    background: oklch(0.72 0.18 195);
     transition: width 0.3s ease;
   }
-  .animated-underline:hover::after {
-    width: 100%;
-  }
+  .animated-underline:hover::after { width: 100%; }
+
+  /* Wave animation */
+  .wave-animation { animation: wave 8s ease-in-out infinite; }
+  .float-animation { animation: float 6s ease-in-out infinite; }
+}
+
+@keyframes wave {
+  0%, 100% { transform: translateY(0) scaleX(1); }
+  25% { transform: translateY(-8px) scaleX(1.02); }
+  75% { transform: translateY(8px) scaleX(0.98); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @layer components {
